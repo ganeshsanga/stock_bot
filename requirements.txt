@@ -1,0 +1,6 @@
+yfinance
+feedparser
+anthropic
+python-telegram-bot
+python-dotenv
+pandas
