@@ -72,6 +72,7 @@ def get_candle_data(symbol):
         return None
 
 def ask_gemini(news, stocks_data):
+    import time
     client = genai.Client(api_key=GEMINI_API_KEY)
     stocks_text = ""
     for s in stocks_data:
@@ -95,9 +96,21 @@ def ask_gemini(news, stocks_data):
     Stock | Entry Zone | Target | Stop-Loss | News Reason | Candle Pattern | Score
     Add 1 line reason in simple Telugu-English mix.
     """
-    response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
-    return response.text
-
+    # Oka model busy ga unte, inko model try chestham
+    models_to_try = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"]
+    
+    for model_name in models_to_try:
+        try:
+            print(f"Trying model: {model_name}")
+            response = client.models.generate_content(model=model_name, contents=prompt)
+            print(f"Success with {model_name}")
+            return response.text
+        except Exception as e:
+            print(f"Failed {model_name}: {e}")
+            time.sleep(5)
+            continue
+    
+    return "NO TRADE TODAY - All AI models busy, try again later."
 async def send_telegram(text):
     bot = Bot(token=TELEGRAM_TOKEN)
     await bot.send_message(chat_id=TELEGRAM_CHAT_ID, text=text)
