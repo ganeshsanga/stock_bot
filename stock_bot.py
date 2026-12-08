@@ -95,7 +95,7 @@ def ask_gemini(news, stocks_data):
     Stock | Entry Zone | Target | Stop-Loss | News Reason | Candle Pattern | Score
     Add 1 line reason in simple Telugu-English mix.
     """
-    response = client.models.generate_content(model="gemini-2.0-flash", contents=prompt)
+    response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
     return response.text
 
 async def send_telegram(text):
