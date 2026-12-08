@@ -1,13 +1,12 @@
-# stock_bot.py - Pre-Market Predictor Bot - GEMINI FREE VERSION
+# stock_bot.py - Pre-Market Predictor Bot - GEMINI FREE VERSION - FIXED
 import os
 import yfinance as yf
 import feedparser
 import pandas as pd
-import google.generativeai as genai
+from google import genai
 from telegram import Bot
 import asyncio
 
-# --- KEYS ---
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
@@ -48,9 +47,9 @@ def get_candle_data(symbol):
         rsi = 100 - (100 / (1 + rs))
         current_rsi = round(float(rsi.iloc[-1]), 1)
         body = abs(yesterday['Close'] - yesterday['Open'])
-        is_bullish_engulfing = yesterday['Close'] > yesterday['Open'] and yesterday['Close'] > prev_day['Open'] and yesterday['Open'] < prev_day['Close']
+        is_bullish = yesterday['Close'] > yesterday['Open'] and yesterday['Close'] > prev_day['Open'] and yesterday['Open'] < prev_day['Close']
         pattern = "Normal"
-        if is_bullish_engulfing:
+        if is_bullish:
             pattern = "Bullish Engulfing"
         elif yesterday['Close'] > yesterday['Open'] and (yesterday['Low'] < yesterday['Open'] - body*1.5):
             pattern = "Hammer"
@@ -73,8 +72,7 @@ def get_candle_data(symbol):
         return None
 
 def ask_gemini(news, stocks_data):
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel("gemini-2.0-flash")
+    client = genai.Client(api_key=GEMINI_API_KEY)
     stocks_text = ""
     for s in stocks_data:
         if s:
@@ -91,13 +89,13 @@ def ask_gemini(news, stocks_data):
     1. Select ONLY if News Score >=7 AND Technical Score >=7
     2. Stock must be within 1.5% above SUPPORT price
     3. Avoid if RSI > 75 or already up 5%+ in last 2 days
-    4. If no stock passes, say "NO TRADE TODAY"
+    4. If no stock passes, say NO TRADE TODAY
     5. Stop-Loss = Support - 1%, Target = Entry + 2.5% to 3%
     OUTPUT TABLE:
-    | Stock | Entry Zone | Target | Stop-Loss | News Reason | Candle Pattern | Score |
+    Stock | Entry Zone | Target | Stop-Loss | News Reason | Candle Pattern | Score
     Add 1 line reason in simple Telugu-English mix.
     """
-    response = model.generate_content(prompt)
+    response = client.models.generate_content(model="gemini-2.0-flash", contents=prompt)
     return response.text
 
 async def send_telegram(text):
@@ -115,9 +113,9 @@ async def main():
             print(f"Fetched {symbol}: {data['close']} Support: {data['support']}")
     result = ask_gemini(news, stocks_data)
     print(result)
-    final_msg = f"🚀 PRE-MARKET PREDICTION - TODAY\n\n{result}\n\n⚠️ Disclaimer: Learning only, not financial advice."
+    final_msg = f"PRE-MARKET PREDICTION - TODAY\n\n{result}\n\nDisclaimer: Learning only, not financial advice."
     await send_telegram(final_msg)
     print("Sent to Telegram!")
 
-if _name_ == "_main_":
-    asyncio.run(main())
+# Direct ga run chey - name check lekunda
+asyncio.run(main())
