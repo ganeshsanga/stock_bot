@@ -1,6 +1,6 @@
 yfinance
 feedparser
-anthropic
+google-generativeai
 python-telegram-bot
 python-dotenv
 pandas
