@@ -11,7 +11,7 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
-WATCHLIST = ["INFY", "TCS", "RELIANCE", "HDFCBANK", "BEL", "TITAN", "SBIN", "TATAMOTORS", "ITC", "LT"]
+WATCHLIST = ["INFY", "TCS", "RELIANCE", "HDFCBANK", "BEL", "TITAN", "SBIN", "M&M", "ITC", "LT"]
 
 def get_news():
     print("News fetching...")
@@ -97,7 +97,7 @@ def ask_gemini(news, stocks_data):
     Add 1 line reason in simple Telugu-English mix.
     """
     # Oka model busy ga unte, inko model try chestham
-    models_to_try = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"]
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash"]
     
     for model_name in models_to_try:
         try:
