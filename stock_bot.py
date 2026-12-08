@@ -116,6 +116,7 @@ async def send_telegram(text):
     await bot.send_message(chat_id=TELEGRAM_CHAT_ID, text=text)
 
 async def main():
+    print(f"DEBUG TOKEN present: {bool(TELEGRAM_TOKEN)}")
     print("Bot Started")
     news = get_news()
     stocks_data = []
